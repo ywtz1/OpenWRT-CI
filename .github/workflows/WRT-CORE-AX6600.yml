@@ -213,8 +213,8 @@ jobs:
           
           # luci-app-honk
           #curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path 
-          #. "$HOME/.cargo/env"
-
+          . "$HOME/.cargo/env"
+          cargo install --locked cargo-zigbuild
           # 从 honk/Makefile 的 pin 解析版本
           eval "$(./package/luci-app-honk/honk/honk_toolchain.sh)"
 
