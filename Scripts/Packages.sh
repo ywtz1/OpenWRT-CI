@@ -99,8 +99,11 @@ UPDATE_PACKAGE "luci-app-podman" "Zerogiven-OpenWRT-Packages/luci-app-podman" "m
 #sed -i -E '/^[[:space:]]*PKG_BUILD_DEPENDS[[:space:]]*:?=/d'    ./package/luci-app-podman/Makefile
 
 UPDATE_PACKAGE "luci-app-oxidns" "svenshi/luci-app-oxidns" "main"
-UPDATE_PACKAGE "luci-app-honk" "QiuSimons/luci-app-honk" "master"
-#UPDATE_PACKAGE "daeuniverse" "daeuniverse/openwrt-packages" "main" 
+#UPDATE_PACKAGE "luci-app-honk" "QiuSimons/luci-app-honk" "master"
+UPDATE_PACKAGE "daeuniverse" "daeuniverse/openwrt-packages" "main" 
+# honk 的 Makefile 要求源码位于 honk/src，使用仓库说明指定的版本
+git clone --branch main   https://github.com/daeuniverse/honk   "./packagee/openwrt-packages/honk/src"
+
 #sed -i -E 's/[[:space:]]+\+(vmlinux-btf|v2ray-geoip|v2ray-geosite)//g' ./package/openwrt-packages/honk/Makefile
 #sed -i -E 's/\+vmlinux-btf([[:space:]]|$)/+vmlinux-btf-builtin\1/g' ./package/openwrt-packages/honk/Makefile
 
