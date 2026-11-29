@@ -211,21 +211,7 @@ jobs:
           $GITHUB_WORKSPACE/Scripts/Handles.sh
           $GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh
           
-          # luci-app-honk
-          #curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --no-modify-path 
-          . "$HOME/.cargo/env"
-          cargo install --locked cargo-zigbuild
-          # 从 honk/Makefile 的 pin 解析版本
-          eval "$(curl -fsSL 'https://raw.githubusercontent.com/QiuSimons/luci-app-daeuniverse/master/honk/honk_toolchain.sh' | bash)"
-          #eval "$(/tmp/honk_toolchain.sh)"
 
-          curl -fsSL -o /tmp/bpf-linker.tar.zst  "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
-          echo "${BPF_LINKER_SHA256}  /tmp/bpf-linker.tar.zst" | sha256sum -c -
-          sudo tar --zstd -xf /tmp/bpf-linker.tar.zst -C /usr/local/bin
-
-          curl -fsSL -o /tmp/zig.tar.xz  "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
-          sudo tar -xJf /tmp/zig.tar.xz -C /usr/local
-          sudo ln -sf "/usr/local/zig-x86_64-linux-${ZIG_VERSION}/zig" /usr/local/bin/zig
 
       - name: Custom Settings
         run: |
@@ -246,6 +232,38 @@ jobs:
         run: |
           cd ./wrt/
           $GITHUB_WORKSPACE/.github/scripts/prepare-rust.sh
+          
+          # luci-app-honk 编译工具
+
+          . "$HOME/.cargo/env"
+
+          cargo install --locked cargo-zigbuild
+
+          # 与 Honk pins.env 中的 BPF linker 版本及 SHA256 对齐
+          BPF_LINKER_VERSION="0.11.0"
+          BPF_LINKER_SHA256="10f62ba9ab7e544d538370552660efcb4f1a19153d5752bbf0f6b51f3bada450"
+
+          curl -fsSL \
+            -o /tmp/bpf-linker.tar.zst \
+            "https://github.com/aya-rs/bpf-linker/releases/download/v${BPF_LINKER_VERSION}/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
+          echo "${BPF_LINKER_SHA256}  /tmp/bpf-linker.tar.zst" | sha256sum -c -
+          sudo tar --zstd -xf /tmp/bpf-linker.tar.zst -C /usr/local/bin
+
+          # 从 Zig 官方索引获取 Linux x86_64 工具包及其 SHA256
+          ZIG_META=$(curl -fsSL https://ziglang.org/download/index.json |
+            jq -er '.master["x86_64-linux"] | [.tarball, .shasum] | @tsv')
+          IFS=$'\t' read -r ZIG_URL ZIG_SHA256 <<< "$ZIG_META"
+
+          curl -fsSL -o /tmp/zig.tar.xz "$ZIG_URL"
+          echo "${ZIG_SHA256}  /tmp/zig.tar.xz" | sha256sum -c -
+
+          ZIG_DIR=$(tar -tJf /tmp/zig.tar.xz | head -n 1 | cut -d/ -f1)
+          sudo tar -xJf /tmp/zig.tar.xz -C /usr/local
+          sudo ln -sf "/usr/local/${ZIG_DIR}/zig" /usr/local/bin/zig
+
+          cargo-zigbuild --version
+          bpf-linker --version
+          zig version
 
       - name: Download Packages
         if: ${{ !inputs.WRT_TEST }}
