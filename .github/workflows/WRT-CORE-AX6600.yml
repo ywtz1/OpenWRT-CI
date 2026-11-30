@@ -236,9 +236,16 @@ jobs:
           # luci-app-honk 编译工具
 
           . "$HOME/.cargo/env"
-
+          rustup toolchain install 1.100.0 \
+            --profile minimal \
+            --component rustfmt --component clippy
+          
+          rustup toolchain install nightly-2026-10-20 \
+            --profile minimal \
+            --component rust-src --component llvm-tools
+          
           cargo install --locked cargo-zigbuild
-
+          
           # 与 Honk pins.env 中的 BPF linker 版本及 SHA256 对齐
           BPF_LINKER_VERSION="0.11.0"
           BPF_LINKER_SHA256="10f62ba9ab7e544d538370552660efcb4f1a19153d5752bbf0f6b51f3bada450"
@@ -261,6 +268,8 @@ jobs:
           sudo tar -xJf /tmp/zig.tar.xz -C /usr/local
           sudo ln -sf "/usr/local/${ZIG_DIR}/zig" /usr/local/bin/zig
 
+          command -v cargo
+          cargo +nightly-2026-10-20 --version
           cargo-zigbuild --version
           bpf-linker --version
           zig version
