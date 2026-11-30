@@ -29,8 +29,11 @@ if [ -z "$RUSTUP_BIN" ]; then
 	echo "rustup is missing from the GitHub runner" >&2
 	exit 1
 fi
-PATH="$(dirname "$RUSTUP_BIN"):$PATH"
+RUSTUP_HOME_DIR=$(dirname "$RUSTUP_BIN")
+PATH="$RUSTUP_HOME_DIR:$PATH"
 export PATH
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
 RUST_TOOLCHAIN=$(rustup show active-toolchain | awk '{print $1}')
 printf 'Rust toolchain: %s\nRust target: %s\n' "$RUST_TOOLCHAIN" "$RUST_TARGET" | tee "$REPORT_DIR/rust-toolchain.txt"
 
@@ -49,6 +52,14 @@ done
 # shellcheck disable=SC2016 # Match the literal Make expression.
 sed -i '/^include \.\/ci-prebuilt.mk$/d; /^$(eval $(call HostBuild))$/i include ./ci-prebuilt.mk' "$RUST_MAKEFILE"
 grep -Fxq 'include ./ci-prebuilt.mk' "$RUST_MAKEFILE"
+
+# Persist rustup variables and put the rustup cargo proxy first in PATH.
+# Honk starts cargo during a separate OpenWrt make/build-script process.
+cat >> "$GITHUB_ENV" <<EOF
+PATH=$RUSTUP_HOME_DIR:$PATH
+RUSTUP_HOME=$RUSTUP_HOME
+CARGO_HOME=$CARGO_HOME
+EOF
 
 "$RUST_ROOT/bin/rustc" --version | tee -a "$REPORT_DIR/rust-toolchain.txt"
 echo "Using runner Rust $RUST_TOOLCHAIN for $RUST_TARGET" | tee -a "$REPORT_DIR/rust-toolchain.txt"
