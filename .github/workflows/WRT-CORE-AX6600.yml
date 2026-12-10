@@ -172,26 +172,11 @@ jobs:
           mkdir -p ./wrt/tmp
           echo "1" > ./wrt/tmp/.build
           echo "restored build cache: ${{steps.cache-restore.outputs.cache-matched-key}}"
-      - name: Checkout daeuniverse package feed
-        uses: actions/checkout@v4
-        with:
-          repository: daeuniverse/openwrt-packages
-          ref: main
-          path: feeds/daeuniverse
-      
-      - name: Checkout honk sources
-        uses: actions/checkout@v4
-        with:
-          repository: daeuniverse/honk
-          ref: v0.1.0-beta.7
-          fetch-depth: 0
-          path: feeds/daeuniverse/honk/src
-          
+
+         
       - name: Update Feeds
         run: |
           cd ./wrt/
-          
-          echo "src-link daeuniverse $GITHUB_WORKSPACE/feeds/daeuniverse" >> feeds.conf
           ./scripts/feeds update -a
           
           # 固定使用目标 staging 中的 gpgrt-config，避免 configure 选中 Ubuntu 主机版本
@@ -226,7 +211,14 @@ jobs:
           $GITHUB_WORKSPACE/Scripts/Handles.sh
           $GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh
           
-
+      - name: Install honk from local feed
+        run: |
+          set -euo pipefail
+          cd ./wrt
+      
+          echo "src-link daeuniverse $GITHUB_WORKSPACE/wrt/package/openwrt-packages" >> feeds.conf
+          ./scripts/feeds update daeuniverse
+          ./scripts/feeds install -p daeuniverse honk
 
       - name: Custom Settings
         run: |
