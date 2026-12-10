@@ -97,7 +97,6 @@ jobs:
 
           sudo timedatectl set-timezone "Asia/Shanghai"
 
-
           sudo mkdir -p /mnt/build_wrt
           sudo chown $USER:$USER /mnt/build_wrt
           sudo ln -s /mnt/build_wrt $GITHUB_WORKSPACE/wrt
@@ -172,12 +171,15 @@ jobs:
           mkdir -p ./wrt/tmp
           echo "1" > ./wrt/tmp/.build
           echo "restored build cache: ${{steps.cache-restore.outputs.cache-matched-key}}"
+
+          
       - name: Checkout daeuniverse package feed
         uses: actions/checkout@v4
         with:
           repository: daeuniverse/openwrt-packages
           ref: main
           path: feeds/daeuniverse
+
       
       - name: Checkout honk sources
         uses: actions/checkout@v4
@@ -186,6 +188,7 @@ jobs:
           ref: main
           fetch-depth: 0
           path: feeds/daeuniverse/honk/src
+
          
       - name: Update Feeds
         run: |
@@ -216,6 +219,7 @@ jobs:
 
           ./scripts/feeds install -a
 
+
       - name: Custom Packages
         run: |
           cd ./wrt/
@@ -223,6 +227,7 @@ jobs:
           $GITHUB_WORKSPACE/Scripts/Packages.sh
           $GITHUB_WORKSPACE/Scripts/Handles.sh
           $GITHUB_WORKSPACE/.github/scripts/prepare-i2c-tools.sh
+
           
       - name: Install honk from local feed
         run: |
@@ -258,19 +263,19 @@ jobs:
           cd ./wrt
 
           # make defconfig 已在前面的 Custom Settings 步骤执行
-          OPENWRT_ARCH="$(sed -n 's/^CONFIG_ARCH_PACKAGES="\([^"]*\)"/\1/p' .config | tail -n1)"
+          OPENWRT_ARCH="$(sed -n 's/^CONFIG_ARCH="\([^"]*\)"/\1/p' .config | tail -n1)"
           if [[ -z "$OPENWRT_ARCH" ]]; then
-            echo "::error::无法从 .config 读取 CONFIG_ARCH_PACKAGES"
-            grep -E '^CONFIG_(ARCH|ARCH_PACKAGES)=' .config || true
+            echo "::error::无法从 .config 读取 CONFIG_ARCH"
+            grep -E '^CONFIG_ARCH=' .config || true
             exit 1
           fi
-          echo "OpenWrt package architecture: $OPENWRT_ARCH"
+          echo "OpenWrt architecture: $OPENWRT_ARCH"
 
           case "$OPENWRT_ARCH" in
-            x86_64)   target=x86_64-unknown-linux-musl ;;
-            aarch64*) target=aarch64-unknown-linux-musl ;;
+            x86_64)  target=x86_64-unknown-linux-musl ;;
+            aarch64) target=aarch64-unknown-linux-musl ;;
             *)
-              echo "::error::不支持的 OpenWrt 架构: $OPENWRT_ARCH"
+              echo "::error::不支持的 CONFIG_ARCH: $OPENWRT_ARCH"
               exit 1
               ;;
           esac
