@@ -239,7 +239,7 @@ jobs:
           ./scripts/feeds update daeuniverse
           ./scripts/feeds install -p daeuniverse honk
           sed -i -E \
-            's/\+vmlinux-btf([[:space:][:]?$])/+vmlinux-btf-builtin\1/g' \
+            's/\+vmlinux-btf([[:space:]:?$]|$)/+vmlinux-btf-builtin\1/g' \
             ./feeds/daeuniverse/honk/Makefile
             
 
