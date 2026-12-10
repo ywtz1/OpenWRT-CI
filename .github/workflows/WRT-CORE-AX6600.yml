@@ -311,28 +311,7 @@ jobs:
 
           echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
           "$CARGO_HOME/bin/bpf-linker" --version
-      - name: Add OpenWrt target GCC and G++ to PATH
-        shell: bash
-        run: |
-          set -euo pipefail
 
-          cross_gcc="$(find staging_dir/toolchain-* -maxdepth 2 \
-            -name '*-openwrt-linux-musl-gcc' -print -quit)"
-          cross_gxx="$(find staging_dir/toolchain-* -maxdepth 2 \
-            -name '*-openwrt-linux-musl-g++' -print -quit)"
-
-          if [[ -z "$cross_gcc" || -z "$cross_gxx" ]]; then
-            echo "::error::未找到 OpenWrt SDK/Buildroot 的目标 gcc 或 g++"
-            exit 1
-          fi
-
-          toolchain_bin="$(dirname "$cross_gcc")"
-          echo "$toolchain_bin" >> "$GITHUB_PATH"
-
-          echo "OpenWrt gcc: $cross_gcc"
-          echo "OpenWrt g++: $cross_gxx"
-          "$cross_gcc" --version | head -n1
-          "$cross_gxx" --version | head -n1
           
       - name: Prepare Rust Toolchain
         if: ${{ !inputs.WRT_TEST }}
