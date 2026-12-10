@@ -243,7 +243,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          HONK_SRC="$GITHUB_WORKSPACE/feeds/daeuniverse/honk/src"
+          HONK_SRC="$GITHUB_WORKSPACE/wrt/package/openwrt-packages/honk/src"
 
           # 从 honk 自己的两个 rust-toolchain.toml 读取固定版本
           stable="$(sed -nE 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
