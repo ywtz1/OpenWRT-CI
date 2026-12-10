@@ -172,7 +172,20 @@ jobs:
           mkdir -p ./wrt/tmp
           echo "1" > ./wrt/tmp/.build
           echo "restored build cache: ${{steps.cache-restore.outputs.cache-matched-key}}"
-
+      - name: Checkout daeuniverse package feed
+        uses: actions/checkout@v4
+        with:
+          repository: daeuniverse/openwrt-packages
+          ref: main
+          path: feeds/daeuniverse
+      
+      - name: Checkout honk sources
+        uses: actions/checkout@v4
+        with:
+          repository: daeuniverse/honk
+          ref: main
+          fetch-depth: 0
+          path: feeds/daeuniverse/honk/src
          
       - name: Update Feeds
         run: |
@@ -216,7 +229,7 @@ jobs:
           set -euo pipefail
           cd ./wrt
       
-          echo "src-link daeuniverse $GITHUB_WORKSPACE/wrt/package/openwrt-packages" >> feeds.conf
+          echo "src-link daeuniverse $GITHUB_WORKSPACE/feeds/daeuniverse" >> feeds.conf
           ./scripts/feeds update daeuniverse
           ./scripts/feeds install -p daeuniverse honk
 
@@ -243,8 +256,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          HONK_SRC="$GITHUB_WORKSPACE/wrt/package/openwrt-packages/honk/src"
-
+          HONK_SRC="$GITHUB_WORKSPACE/feeds/daeuniverse/honk/src"
+          
           # 从 honk 自己的两个 rust-toolchain.toml 读取固定版本
           stable="$(sed -nE 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
             "$HONK_SRC/rust-toolchain.toml" | head -n1)"
