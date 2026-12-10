@@ -193,10 +193,7 @@ jobs:
       - name: Update Feeds
         run: |
           cd ./wrt/
-          sed -i -E \
-            's/\+vmlinux-btf([[:space:][:]?$])/+vmlinux-btf-builtin\1/g' \
-            ./feeds/daeuniverse/honk/Makefile
-            
+
           ./scripts/feeds update -a
           
           # 固定使用目标 staging 中的 gpgrt-config，避免 configure 选中 Ubuntu 主机版本
@@ -241,6 +238,10 @@ jobs:
           echo "src-link daeuniverse $GITHUB_WORKSPACE/feeds/daeuniverse" >> feeds.conf
           ./scripts/feeds update daeuniverse
           ./scripts/feeds install -p daeuniverse honk
+          sed -i -E \
+            's/\+vmlinux-btf([[:space:][:]?$])/+vmlinux-btf-builtin\1/g' \
+            ./feeds/daeuniverse/honk/Makefile
+            
 
       - name: Custom Settings
         run: |
