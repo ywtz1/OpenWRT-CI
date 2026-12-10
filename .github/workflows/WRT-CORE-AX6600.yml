@@ -255,36 +255,43 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cd ./wrt
+
+          # make defconfig 已在前面的 Custom Settings 步骤执行
+          OPENWRT_ARCH="$(sed -n 's/^CONFIG_ARCH_PACKAGES="\([^"]*\)"/\1/p' .config | tail -n1)"
+          if [[ -z "$OPENWRT_ARCH" ]]; then
+            echo "::error::无法从 .config 读取 CONFIG_ARCH_PACKAGES"
+            grep -E '^CONFIG_(ARCH|ARCH_PACKAGES)=' .config || true
+            exit 1
+          fi
+          echo "OpenWrt package architecture: $OPENWRT_ARCH"
+
+          case "$OPENWRT_ARCH" in
+            x86_64)   target=x86_64-unknown-linux-musl ;;
+            aarch64*) target=aarch64-unknown-linux-musl ;;
+            *)
+              echo "::error::不支持的 OpenWrt 架构: $OPENWRT_ARCH"
+              exit 1
+              ;;
+          esac
 
           HONK_SRC="$GITHUB_WORKSPACE/feeds/daeuniverse/honk/src"
           
           # 从 honk 自己的两个 rust-toolchain.toml 读取固定版本
+
           stable="$(sed -nE 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
             "$HONK_SRC/rust-toolchain.toml" | head -n1)"
           ebpf="$(sed -nE 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
             "$HONK_SRC/crates/honk-ebpf/rust-toolchain.toml" | head -n1)"
 
           if [[ -z "$stable" || -z "$ebpf" ]]; then
-            echo "::error::无法从 honk 的 rust-toolchain.toml 读取 Rust channel"
+            echo "::error::无法读取 honk 的 Rust toolchain channel"
             exit 1
           fi
 
-          # OpenWrt 是 musl：x86_64 用 x86_64 target，aarch64 用 aarch64 target
-          case "$OPENWRT_ARCH" in
-            x86_64) target=x86_64-unknown-linux-musl ;;
-            aarch64*) target=aarch64-unknown-linux-musl ;;
-            *)
-              echo "::error::不支持的 OPENWRT_ARCH: $OPENWRT_ARCH"
-              exit 1
-              ;;
-          esac
-
-          echo "Rust stable: $stable, target: $target"
-          echo "Rust eBPF nightly: $ebpf"
-
           rustup toolchain install "$stable" --profile minimal --target "$target"
           rustup toolchain install "$ebpf" --profile minimal \
-            --component rust-src --component llvm-tools-preview
+            --component rust-src --component llvm-tools
 
           # pins.env 位于 checkout 的 honk 上游源码仓库中
           source "$HONK_SRC/.github/ci/pins.env"
