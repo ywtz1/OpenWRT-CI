@@ -237,7 +237,7 @@ jobs:
       
           echo "src-link daeuniverse $GITHUB_WORKSPACE/feeds/daeuniverse" >> feeds.conf
           ./scripts/feeds update daeuniverse
-          ./scripts/feeds install -p daeuniverse honk vmlinux-btf-builtin
+          ./scripts/feeds install -p daeuniverse honk vmlinux-btf-builtin luci-app-honk
           sed -i -E \
             's/\+vmlinux-btf([[:space:]:?$]|$)/+vmlinux-btf-builtin\1/g' \
             ./feeds/daeuniverse/honk/Makefile
