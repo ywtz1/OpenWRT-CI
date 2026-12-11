@@ -300,6 +300,7 @@ jobs:
           fi
 
           rustup toolchain install "$stable" --profile minimal --target "$target"
+          rustup default "$stable"
           rustup toolchain install "$ebpf" --profile minimal \
             --component rust-src --component llvm-tools
 
@@ -322,7 +323,7 @@ jobs:
         if: ${{ !inputs.WRT_TEST }}
         run: |
           cd ./wrt/
-          #$GITHUB_WORKSPACE/.github/scripts/prepare-rust.sh
+          $GITHUB_WORKSPACE/.github/scripts/prepare-rust.sh
           
 
       - name: Download Packages
