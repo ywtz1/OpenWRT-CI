@@ -18,8 +18,8 @@ endef
 define Host/Install
 	$(INSTALL_DIR) $(STAGING_DIR)/host/bin
 	ln -sfn "$(CI_RUSTUP_PROXY_DIR)/cargo" "$(STAGING_DIR)/host/bin/cargo"
-	ln -sfn "$(CI_RUST_ROOT)/bin/rustc" "$(STAGING_DIR)/host/bin/rustc"
-	ln -sfn "$(CI_RUST_ROOT)/bin/rustdoc" "$(STAGING_DIR)/host/bin/rustdoc"
+	ln -sfn "$(CI_RUSTUP_PROXY_DIR)/rustc" "$(STAGING_DIR)/host/bin/rustc"
+	ln -sfn "$(CI_RUSTUP_PROXY_DIR)/rustdoc" "$(STAGING_DIR)/host/bin/rustdoc"
 endef
 
 define Host/Uninstall
