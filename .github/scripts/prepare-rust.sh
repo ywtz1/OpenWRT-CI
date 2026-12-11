@@ -47,6 +47,7 @@ done
 # Replace the source bootstrap before OpenWrt expands its host build rules.
 {
 	printf 'CI_RUST_ROOT:=%s\n' "$RUST_ROOT"
+	printf 'CI_RUSTUP_PROXY_DIR:=%s/bin\n' "$CARGO_HOME"
 	cat "$SCRIPT_DIR/rust-prebuilt.mk"
 } > "$RUST_FEED/ci-prebuilt.mk"
 # shellcheck disable=SC2016 # Match the literal Make expression.
